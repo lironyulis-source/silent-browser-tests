@@ -81,7 +81,7 @@ On Playwright WebKit for Windows, muting the media elements is **not** enough. I
 call, `WebKitWebProcess.exe` still held an audio session with a peak of 0.74. That engine has no Web Audio there, so the in-page mute never loads the real
 media at all: audio elements get a silent WAV as their source (`.src` still reads back the page's own URL). With that and the gain-0 routing the meter read peak 0.
 This repository does not reproduce the 0.74 reading (doing so would play sound); it ships the fix and the meter that would catch a regression.
-Limits: `<video>` elements are muted, but their source is not replaced (that would break the picture); audio in workers or worklets is not covered by the page hook.
+Limits: `<video>` elements are muted, but their source is not replaced (that would break the picture); audio in workers or worklets is not covered by the page hook; `OfflineAudioContext` is deliberately left alone (it renders to a buffer and never reaches a device, so offline renders keep their signal).
 
 ## Meter caveats
 

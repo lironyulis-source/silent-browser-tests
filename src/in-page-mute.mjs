@@ -6,6 +6,7 @@
 //  - No Web Audio (Playwright WebKit on Windows): audio elements never load their real source; they get a silent WAV as the native
 //    source, while `.src` still reads back the page's own URL. MEASURED: muting alone is not enough there (see README).
 //  - Web Audio: every connection to the speakers (AudioDestinationNode) goes through one gain of 0 per context.
+//    OfflineAudioContext is NOT routed (it renders to a buffer, never to a device), so offline renders keep their signal.
 // Counters are exposed as window.__silentBrowser so a test can prove the hooks ran.
 import { silentWavDataUrl } from './silent-wav.mjs';
 
@@ -103,8 +104,10 @@ export function installSilentMute(opts) {
       }
       return g;
     };
+    // An OfflineAudioContext never reaches the speakers: its destination is left alone so offline renders keep their signal.
+    const isOffline = (node) => typeof OfflineAudioContext !== 'undefined' && node.context instanceof OfflineAudioContext;
     proto.connect = function (dest, ...rest) {
-      if (dest instanceof Dest) {
+      if (dest instanceof Dest && !isOffline(this)) {
         c.sinkConnects++;
         connect.call(this, sinkOf(this.context, dest), ...rest);
         return dest;
@@ -112,7 +115,7 @@ export function installSilentMute(opts) {
       return connect.call(this, dest, ...rest);
     };
     proto.disconnect = function (dest, ...rest) {
-      if (dest instanceof Dest) return disconnect.call(this, sinkOf(this.context, dest), ...rest);
+      if (dest instanceof Dest && !isOffline(this)) return disconnect.call(this, sinkOf(this.context, dest), ...rest);
       return dest === undefined ? disconnect.call(this) : disconnect.call(this, dest, ...rest);
     };
     c.webAudio = true;

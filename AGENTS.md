@@ -47,5 +47,5 @@ let m; test.beforeAll(async () => { m = await startMeter(); }); test.afterAll(as
 
 ## Evidence and reproduction
 - Original measurement (author's earlier setup): Playwright WebKit on Windows, all media elements muted, no play(): `WebKitWebProcess.exe` session peak 0.74. With silent sources + gain 0 routing: peak 0. The 0.74 case is not reproduced here (it would make sound).
-- Reproduce the passing side: `npm install; npx playwright test` runs `test/unit` (5 tests) and `test/e2e/silent.spec.mjs` on Chrome and WebKit; the spec starts the meter on the worker's process tree and asserts `silent`.
+- Reproduce the passing side: `npm install; npx playwright test` runs `test/unit` (6 tests) and `test/e2e/silent.spec.mjs` on Chrome and WebKit; the spec starts the meter on the worker's process tree and asserts `silent`.
 - Meter smoke check without a browser: `node scripts/silent-meter.mjs --all --seconds 2 --json` lists sessions and peaks.

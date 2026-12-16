@@ -66,3 +66,10 @@ test('config helpers mute each engine and keep existing options', () => {
 test("this repository's own Playwright config launches every engine muted", () => {
   expect(findUnmutedProjects(playwrightConfig)).toEqual([]);
 });
+
+test('in-page mute leaves OfflineAudioContext destinations alone (offline renders never reach a device)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../src/in-page-mute.mjs', import.meta.url), 'utf8');
+  expect(src).toMatch(/instanceof OfflineAudioContext/);
+  expect(src.match(/instanceof Dest && !isOffline\(this\)/g)).toHaveLength(2); // connect and disconnect
+});
