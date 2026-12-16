@@ -1,0 +1,24 @@
+{
+  "name": "silent-browser-tests",
+  "version": "0.1.0",
+  "description": "Silent browser tests on Windows: mute Chromium, Firefox and WebKit under Playwright, and prove silence with a per-process audio-session peak meter.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["playwright", "mute", "audio", "silent", "windows", "webkit", "firefox", "chromium", "wasapi", "testing"],
+  "os": ["win32"],
+  "engines": { "node": ">=18" },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./fixture": "./src/fixture.mjs",
+    "./meter": "./src/meter.mjs"
+  },
+  "bin": { "silent-meter": "./scripts/silent-meter.mjs" },
+  "files": ["src", "scripts", "LICENSE", "README.md"],
+  "scripts": {
+    "test": "playwright test",
+    "test:unit": "playwright test --project=unit",
+    "meter": "node scripts/silent-meter.mjs"
+  },
+  "peerDependencies": { "@playwright/test": ">=1.40" },
+  "devDependencies": { "@playwright/test": "1.65.1" }
+}
